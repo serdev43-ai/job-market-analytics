@@ -1,0 +1,16 @@
+version: 2
+sources:
+  - name: raw
+    description: Postings as the APIs returned them, loaded by dlt.
+    tables:
+      - name: jobicy_jobs
+        columns: [{name: id, data_tests: [unique, not_null]}]
+      - name: himalayas_jobs
+        columns: [{name: guid, data_tests: [unique, not_null]}]
+      - name: arbeitnow_jobs
+        columns: [{name: slug, data_tests: [unique, not_null]}]
+  - name: ai
+    description: Answers of the model, one per text, model and prompt version.
+    tables:
+      - name: extractions
+      - name: extraction_skills

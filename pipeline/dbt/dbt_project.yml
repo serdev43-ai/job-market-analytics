@@ -1,0 +1,32 @@
+name: job_market
+version: "1.0.0"
+profile: job_market
+model-paths: [models]
+macro-paths: [macros]
+seed-paths: [seeds]
+test-paths: [tests]
+
+vars:
+  # Yearly pay in USD outside these limits is treated as a mistake in the posting.
+  salary_floor_usd: 5000
+  salary_ceiling_usd: 600000
+  # The same company and title again within this number of days is the same job.
+  duplicate_window_days: 30
+  # Demand is compared between two neighbouring periods of this length.
+  comparison_days: 28
+
+models:
+  job_market:
+    staging:
+      +materialized: view
+      +schema: staging
+    clean:
+      +materialized: table
+      +schema: clean
+    marts:
+      +materialized: table
+      +schema: marts
+
+seeds:
+  job_market:
+    +schema: clean

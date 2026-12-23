@@ -1,0 +1,16 @@
+version: 2
+seeds:
+  - name: exchange_rates
+    description: Rounded rates, good enough to compare levels. Not for accounting. Edit the file to update them.
+    config:
+      column_types: {currency: varchar(3), usd_rate: double precision}
+    columns:
+      - name: currency
+        data_tests: [unique, not_null]
+  - name: pay_periods
+    description: How many paid hours, days and months a full-time year has.
+    config:
+      column_types: {period: varchar(20), per_year: double precision}
+    columns:
+      - name: period
+        data_tests: [unique, not_null]

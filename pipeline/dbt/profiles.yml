@@ -1,0 +1,17 @@
+job_market:
+  target: "{{ env_var('WAREHOUSE', 'duckdb') }}"
+  outputs:
+    duckdb:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '/tmp/parse.duckdb') }}"
+      schema: main
+      threads: 1
+    postgres:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'db') }}"
+      port: "{{ env_var('POSTGRES_PORT', '5432') | as_number }}"
+      user: "{{ env_var('POSTGRES_USER', 'jobs') }}"
+      password: "{{ env_var('POSTGRES_PASSWORD', 'jobs') }}"
+      dbname: "{{ env_var('POSTGRES_DB', 'demo') }}"
+      schema: public
+      threads: 4
