@@ -1,0 +1,52 @@
+version: 2
+models:
+  - name: jobs
+    description: One row per IT job.
+    columns:
+      - name: posting_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments: {to: ref('postings'), field: posting_id}
+      - name: direction
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [backend, frontend, fullstack, mobile, data, ai_ml, devops, qa, security, management, other_it]
+      - name: seniority
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [intern, junior, middle, senior, lead]
+  - name: job_skills
+    description: Skills of every job, one row per pair.
+    columns:
+      - name: posting_id
+        data_tests:
+          - relationships:
+              arguments: {to: ref('jobs'), field: posting_id}
+      - name: skill
+        data_tests: [not_null]
+  - name: skill_demand
+    columns:
+      - name: skill
+        data_tests: [unique, not_null]
+  - name: direction_demand
+    columns:
+      - name: direction
+        data_tests: [unique, not_null]
+  - name: direction_weeks
+    description: Weekly number and share of jobs by direction.
+  - name: salary_levels
+    description: Yearly pay in USD, quartiles by level.
+    columns:
+      - name: seniority
+        data_tests: [unique, not_null]
+  - name: english_levels
+    columns:
+      - name: english_level
+        data_tests: [unique, not_null]
+  - name: data_quality_issues
+    description: Everything that was left out, with the reason.
