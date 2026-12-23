@@ -1,0 +1,11 @@
+telemetry:
+  enabled: false
+# DuckDB allows a single writer, so runs go one after another.
+concurrency:
+  runs:
+    max_concurrent_runs: 1
+run_monitoring:
+  enabled: true
+retention:
+  sensor:
+    purge_after_days: 7
