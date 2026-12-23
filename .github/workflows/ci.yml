@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose build tests
+      # Linter, unit tests, and the whole path on DuckDB and PostgreSQL.
+      - run: docker compose run --rm tests
+      # Fails when the AI step gets worse.
+      - run: docker compose run --rm --no-deps tests python /eval/run.py --min-demo 98 --min-tricky 78
+
+  dashboard:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: dashboard/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  # Proves the promise from the README: a clean machine, no keys, one command. On both databases.
+  compose:
+    runs-on: ubuntu-latest
+    needs: [pipeline, dashboard]
+    strategy:
+      matrix:
+        warehouse: [duckdb, postgres]
+    env:
+      WAREHOUSE: ${{ matrix.warehouse }}
+      COMPOSE_PROFILES: ${{ matrix.warehouse == 'postgres' && 'postgres' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose up --build --detach --wait --wait-timeout 300
+      - run: python3 scripts/smoke_test.py
+      - if: failure()
+        run: docker compose logs --tail 100

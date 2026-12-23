@@ -1,0 +1,144 @@
+name: job-market-analytics
+
+x-pipeline: &pipeline
+  image: job-market-pipeline
+  pull_policy: never
+  restart: unless-stopped
+  environment: &env
+    DATA_MODE: ${DATA_MODE:-demo}
+    WAREHOUSE: ${WAREHOUSE:-duckdb}
+    POSTGRES_HOST: ${POSTGRES_HOST:-db}
+    POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+    POSTGRES_USER: ${POSTGRES_USER:-jobs}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobs}
+    LLM_DRIVER: ${LLM_DRIVER:-mock}
+    ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+    AI_MAX_POSTINGS: ${AI_MAX_POSTINGS:-200}
+    FIRST_LOAD_DAYS: ${FIRST_LOAD_DAYS:-7}
+    MAX_PAGES: ${MAX_PAGES:-25}
+    REFRESH_CRON: ${REFRESH_CRON:-0 6 * * *}
+    TIMEZONE: ${TIMEZONE:-Europe/Kyiv}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+    DAGSTER_URL: ${DAGSTER_URL:-http://localhost:8092}
+  volumes:
+    - data:/data
+    - published:/published
+    - dagster:/dagster
+    - ./docker/dagster.yaml:/dagster/dagster.yaml:ro
+  depends_on:
+    setup:
+      condition: service_completed_successfully
+
+services:
+  # One-shot: the first run of the whole process, so that the dashboard is not empty.
+  setup:
+    <<: *pipeline
+    # Built once here and shared by the other services.
+    build:
+      context: .
+      dockerfile: docker/pipeline.Dockerfile
+      target: runtime
+    pull_policy: build
+    restart: "no"
+    command: python -m jobmarket.setup
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  # Interface of Dagster. It has no login, so it is open only to this computer.
+  dagster:
+    <<: *pipeline
+    command: dagster-webserver -h 0.0.0.0 -p 3000 -m jobmarket.definitions
+    ports:
+      - "127.0.0.1:${DAGSTER_PORT:-8092}:3000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:3000/server_info', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+
+  # Schedule, queue of runs and failure alerts.
+  scheduler:
+    <<: *pipeline
+    command: dagster-daemon run -m jobmarket.definitions
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+    image: job-market-web
+    restart: unless-stopped
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${APP_PORT:-8091}:80"
+    volumes:
+      - published:/published:ro
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1/data/dashboard.json"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  # Only with WAREHOUSE=postgres and COMPOSE_PROFILES=postgres.
+  db:
+    profiles: [postgres]
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: ${POSTGRES_USER:-jobs}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobs}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./docker/create-databases.sql:/docker-entrypoint-initdb.d/create-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-jobs} -d live"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Linter and tests on both databases: docker compose run --rm tests
+  tests:
+    profiles: [tests]
+    build:
+      context: .
+      dockerfile: docker/pipeline.Dockerfile
+      target: test
+    image: job-market-tests
+    command: sh -c "ruff check . /eval /demo && ruff format --check . /eval /demo && dbt parse --quiet --project-dir dbt && pytest -q"
+    environment:
+      TEST_POSTGRES_HOST: test-db
+      LLM_DRIVER: ${LLM_DRIVER:-mock}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+    volumes:
+      - ./eval:/eval
+    depends_on:
+      test-db:
+        condition: service_healthy
+
+  test-db:
+    profiles: [tests]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: demo
+      POSTGRES_USER: jobs
+      POSTGRES_PASSWORD: jobs
+    tmpfs: /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jobs -d demo"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  data:
+  published:
+  dagster:
+  db-data:
