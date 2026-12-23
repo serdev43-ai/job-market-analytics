@@ -14,8 +14,8 @@ WEEKS = 12
 LAST_DAY = datetime(2026, 12, 20, 18, tzinfo=UTC)
 rng = random.Random(20261220)
 
-FIRST = "Amber Birch Cobalt Delta Ember Fjord Granite Harbor Indigo Juniper Kestrel Lumen Maple Nimbus Orchid Pebble Quartz Raven Saffron Tundra Umber Velvet Willow Zephyr".split()  # fmt: skip
-SECOND = "Analytics Health Logistics Pay Robotics Studio Systems Travel Energy Learning Commerce Security Foods Mobility".split()  # fmt: skip
+FIRST = ["Amber", "Birch", "Cobalt", "Delta", "Ember", "Fjord", "Granite", "Harbor", "Indigo", "Juniper", "Kestrel", "Lumen", "Maple", "Nimbus", "Orchid", "Pebble", "Quartz", "Raven", "Saffron", "Tundra", "Umber", "Velvet", "Willow", "Zephyr"]  # fmt: skip
+SECOND = ["Analytics", "Health", "Logistics", "Pay", "Robotics", "Studio", "Systems", "Travel", "Energy", "Learning", "Commerce", "Security", "Foods", "Mobility"]  # fmt: skip
 CITIES = ["Berlin", "Hamburg", "Munich", "Cologne", "Leipzig", "Stuttgart", "Frankfurt am Main"]
 COUNTRIES = [["United States"], ["Germany", "Poland"], ["United Kingdom"], ["Ukraine", "Poland", "Romania"], [], ["Canada", "United States"]]  # fmt: skip
 
@@ -23,7 +23,7 @@ COUNTRIES = [["United States"], ["Germany", "Poland"], ["United Kingdom"], ["Ukr
 DIRECTIONS = {
     "backend": (20, 19, ["Backend Developer", "Python Developer", "Java Developer", "PHP Developer", "Software Engineer, Payments", "Go Engineer"],
                 ["PostgreSQL", "Docker", "Python", "AWS", "Kubernetes", "Java", "REST APIs", "Redis", "Kafka", "PHP", "Laravel", "Golang", "CI/CD", "Microservices", "FastAPI", "Spring Boot", "Git"]),
-    "frontend": (17, 9, ["Frontend Developer", "React Developer", "Front-End Engineer", "Vue.js Developer"],
+    "frontend": (22, 7, ["Frontend Developer", "React Developer", "Front-End Engineer", "Vue.js Developer"],
                  ["TypeScript", "React", "JavaScript", "CSS", "HTML", "Vue.js", "Next.js", "GraphQL", "Jest", "Figma", "Playwright", "Git"]),
     "fullstack": (14, 14, ["Full Stack Developer", "Full-Stack Engineer"],
                   ["TypeScript", "React", "Node.js", "PostgreSQL", "Docker", "AWS", "Python", "GraphQL", "Laravel", "Vue.js", "CI/CD"]),
@@ -31,7 +31,7 @@ DIRECTIONS = {
                ["Kotlin", "Swift", "React Native", "Flutter", "REST APIs", "Git", "CI/CD"]),
     "data": (12, 15, ["Data Engineer", "Data Analyst", "Analytics Engineer", "BI Developer"],
              ["SQL", "Python", "dbt", "Airflow", "Snowflake", "Power BI", "Spark", "BigQuery", "Tableau", "Kafka", "Databricks", "Docker"]),
-    "ai_ml": (6, 17, ["Machine Learning Engineer", "AI Engineer", "Data Scientist", "LLM Engineer"],
+    "ai_ml": (3, 28, ["Machine Learning Engineer", "AI Engineer", "Data Scientist", "LLM Engineer"],
               ["Python", "LLMs", "PyTorch", "RAG", "SQL", "Docker", "AWS", "LangChain", "scikit-learn", "Kubernetes", "MLOps"]),
     "devops": (10, 10, ["DevOps Engineer", "Site Reliability Engineer", "Cloud Engineer", "Platform Engineer"],
                ["Kubernetes", "Terraform", "AWS", "Docker", "Linux", "CI/CD", "Prometheus", "Grafana", "Ansible", "Python", "Azure", "Helm"]),
@@ -45,7 +45,18 @@ DIRECTIONS = {
 
 CANONICAL = {"REST APIs": "REST", "Golang": "Go", "Spring Boot": "Spring", "Vue.js": "Vue", "LLMs": "LLM"}
 # A technology in the title is a required skill too.
-IN_TITLE = {"Python": "Python", "Java": "Java", "PHP": "PHP", "Go": "Go", "React": "React", "Vue.js": "Vue", "Android": "Android", "iOS": "iOS", "Machine Learning": "Machine Learning", "LLM": "LLM"}
+IN_TITLE = {
+    "Python": "Python",
+    "Java": "Java",
+    "PHP": "PHP",
+    "Go": "Go",
+    "React": "React",
+    "Vue.js": "Vue",
+    "Android": "Android",
+    "iOS": "iOS",
+    "Machine Learning": "Machine Learning",
+    "LLM": "LLM",
+}
 LEVELS = {"intern": 3, "junior": 11, "middle": 34, "senior": 40, "lead": 12}
 TITLE_LEVEL = {"intern": ["{} Intern"], "junior": ["Junior {}"], "middle": ["{}", "{}", "Mid-level {}"], "senior": ["Senior {}", "Sr. {}"], "lead": ["Lead {}", "Staff {}", "Principal {}"]}  # fmt: skip
 YEARS = {"junior": "1+ years", "middle": "3+ years", "senior": "5+ years", "lead": "8+ years"}
@@ -110,11 +121,17 @@ def english_phrase(language, required):
 def describe(language, name, direction, level, skills, work_format, english, pay_text, title):
     must, nice = (skills[:-2], skills[-2:]) if len(skills) > 3 else (skills, [])
     if language == "de":
-        about = rng.choice([
-            f"{name} entwickelt digitale Produkte, die täglich von tausenden Menschen genutzt werden.",
-            f"Bei {name} arbeiten kleine Teams mit viel Verantwortung an langfristigen Projekten.",
-        ])
-        place = {"remote": "Du arbeitest vollständig im Homeoffice.", "hybrid": "Wir arbeiten hybrid, zwei Tage pro Woche im Büro.", "office": "Du arbeitest vor Ort mit dem Team."}[work_format]
+        about = rng.choice(
+            [
+                f"{name} entwickelt digitale Produkte, die täglich von tausenden Menschen genutzt werden.",
+                f"Bei {name} arbeiten kleine Teams mit viel Verantwortung an langfristigen Projekten.",
+            ]
+        )
+        place = {
+            "remote": "Du arbeitest vollständig im Homeoffice.",
+            "hybrid": "Wir arbeiten hybrid, zwei Tage pro Woche im Büro.",
+            "office": "Du arbeitest vor Ort mit dem Team.",
+        }[work_format]
         points = [f"Sehr gute Kenntnisse in {', '.join(must)}"]
         if level in YEARS:
             points.append(f"Mindestens {YEARS[level].split('+')[0]} Jahre Berufserfahrung")
@@ -124,17 +141,23 @@ def describe(language, name, direction, level, skills, work_format, english, pay
         heads = ("Über uns", "Das bringst du mit", "Das bieten wir")
         offer = ["30 Tage Urlaub", place]
     else:
-        about = rng.choice([
-            f"{name} builds products that thousands of people rely on every day.",
-            f"At {name}, small teams own their work from the first idea to production.",
-            f"{name} is growing, and we are looking for a colleague who enjoys solving practical problems.",
-        ])
+        about = rng.choice(
+            [
+                f"{name} builds products that thousands of people rely on every day.",
+                f"At {name}, small teams own their work from the first idea to production.",
+                f"{name} is growing, and we are looking for a colleague who enjoys solving practical problems.",
+            ]
+        )
         place = {
             "remote": rng.choice(["This is a fully remote position.", "Work from anywhere in our time zones."]),
             "hybrid": rng.choice(["We work in a hybrid setup.", "You spend 2 days a week in the office and the rest at home."]),
             "office": rng.choice(["The role is on-site.", "You will work in our office with the team."]),
         }[work_format]  # fmt: skip
-        points = [rng.choice(["Hands-on experience with {}", "Solid knowledge of {}", "You have worked with {}"]).format(", ".join(must))]
+        points = [
+            rng.choice(["Hands-on experience with {}", "Solid knowledge of {}", "You have worked with {}"]).format(
+                ", ".join(must)
+            )
+        ]
         if level in YEARS:
             points.append(f"{YEARS[level]} of professional experience")
         if nice:
@@ -162,7 +185,9 @@ def posting(source, day, week):
         if not title.startswith(("Lead", "Head")):
             level = next((key for key, forms in TITLE_LEVEL.items() if any(title.startswith(form.split("{")[0]) and form != "{}" for form in forms if form.split("{")[0])), "middle")  # fmt: skip
             level = "intern" if title.endswith("Intern") else level
-    work_format = pick({"remote": 55, "hybrid": 30, "office": 15} if source == "arbeitnow" else {"remote": 88, "hybrid": 12})
+    work_format = pick(
+        {"remote": 55, "hybrid": 30, "office": 15} if source == "arbeitnow" else {"remote": 88, "hybrid": 12}
+    )
     skills = choose_skills(direction)
     english_level, english = english_phrase(language, rng.random() < (0.5 if source == "arbeitnow" else 0.38))
 
@@ -180,7 +205,10 @@ def posting(source, day, week):
     facts = {
         "direction": direction,
         "seniority": level,
-        "skills": sorted({CANONICAL.get(skill, skill) for skill in skills} | {name for word, name in IN_TITLE.items() if f" {word} " in f" {title} "}),
+        "skills": sorted(
+            {CANONICAL.get(skill, skill) for skill in skills}
+            | {name for word, name in IN_TITLE.items() if f" {word} " in f" {title} "}
+        ),
         "salary_min": low if where == "text" else None,
         "salary_max": high if where == "text" else None,
         "salary_currency": currency if where == "text" else None,
@@ -200,7 +228,13 @@ def slug(text):
 
 
 def as_himalayas(job, number):
-    level = {"intern": "Entry-level", "junior": "Entry-level", "middle": "Mid-level", "senior": "Senior", "lead": "Senior"}
+    level = {
+        "intern": "Entry-level",
+        "junior": "Entry-level",
+        "middle": "Mid-level",
+        "senior": "Senior",
+        "lead": "Senior",
+    }
     return {
         "title": job["title"], "excerpt": "", "companyName": job["company"], "companySlug": slug(job["company"] or ""),
         "companyLogo": "", "employmentType": "Full Time", "minSalary": job["pay"][0], "maxSalary": job["pay"][1],
@@ -235,25 +269,47 @@ def main():
     jobs = {"jobicy": [], "himalayas": [], "arbeitnow": []}
     start = LAST_DAY - timedelta(weeks=WEEKS) + timedelta(days=1)
     for week in range(WEEKS):
-        for source, amount in (("jobicy", 14), ("himalayas", 20), ("arbeitnow", 17)):
+        for source, amount in (("jobicy", 28), ("himalayas", 40), ("arbeitnow", 34)):
             for _ in range(amount + rng.randint(-2, 2)):
-                day = (start + timedelta(weeks=week, days=rng.randint(0, 6))).replace(hour=rng.randint(6, 17), minute=rng.randint(0, 59))
+                day = (start + timedelta(weeks=week, days=rng.randint(0, 6))).replace(
+                    hour=rng.randint(6, 17), minute=rng.randint(0, 59)
+                )
                 jobs[source].append(posting(source, day, week))
 
     # The same job on two sites, a few days later and with a slightly different title.
     for job in rng.sample(jobs["himalayas"][:200], 28):
-        copy = job | {"title": f"{job['title']} (Remote)", "company": f"{job['company']} Inc.", "day": job["day"] + timedelta(days=rng.randint(1, 5)), "pay": (None, None)}
+        copy = job | {
+            "title": f"{job['title']} (Remote)",
+            "company": f"{job['company']} Inc.",
+            "day": job["day"] + timedelta(days=rng.randint(1, 5)),
+            "pay": (None, None),
+        }
         jobs["jobicy"].append(copy)
     for title, category in NOT_IT * 3:
         source = rng.choice(list(jobs))
         job = posting(source, LAST_DAY - timedelta(days=rng.randint(1, 80)), 0)
         body = f"<p>{job['company']} is looking for a new colleague: {title}.</p><p>You enjoy working with people and take responsibility. We offer a permanent contract and a friendly team.</p>"
         facts = dict.fromkeys(job["facts"]) | {"direction": "not_it", "skills": []}
-        jobs[source].append(job | {"title": title, "category": category, "body": body, "facts": facts, "level": None, "pay": (None, None)})
+        jobs[source].append(
+            job
+            | {"title": title, "category": category, "body": body, "facts": facts, "level": None, "pay": (None, None)}
+        )
 
     # Mistakes that real feeds contain.
     himalayas, jobicy = jobs["himalayas"], jobs["jobicy"]
-    for job, pay in zip(himalayas[5:12], [(4200, 4800), (3900, 4500), (8_200_000, 9_100_000), (120_000, 80_000), (1, 2), (95, 130), (7_000_000, 7_500_000)], strict=True):
+    for job, pay in zip(
+        himalayas[5:12],
+        [
+            (4200, 4800),
+            (3100, 3600),
+            (8_200_000, 9_100_000),
+            (120_000, 80_000),
+            (1, 2),
+            (95, 130),
+            (7_000_000, 7_500_000),
+        ],
+        strict=True,
+    ):
         job["pay"] = pay
     for job in jobicy[20:24]:
         job["company"] = ""

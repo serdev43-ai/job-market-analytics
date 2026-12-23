@@ -3,6 +3,7 @@
 import json
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from math import sqrt
 from pathlib import Path
 from typing import Any
 
@@ -39,12 +40,21 @@ from marts.jobs
 
 def _plain(value: Any) -> Any:
     if isinstance(value, Decimal):
-        return float(value)
+        # PostgreSQL returns sums as numeric, DuckDB as integers.
+        return int(value) if value == value.to_integral_value() else round(float(value), 4)
     if isinstance(value, float):
         return round(value, 4)
     if isinstance(value, date):
         return value.isoformat()
     return value
+
+
+def compare(jobs_last: int, total_last: int, jobs_previous: int, total_previous: int) -> tuple[float, bool]:
+    """The change of a share, and whether it is larger than random variation (two proportions, 95% level)."""
+    change = jobs_last / total_last - jobs_previous / total_previous
+    together = (jobs_last + jobs_previous) / (total_last + total_previous)
+    error = sqrt(together * (1 - together) * (1 / total_last + 1 / total_previous))
+    return round(change, 4), abs(change) > 1.96 * error
 
 
 def build(config: Settings, extractor: str) -> dict[str, Any]:
@@ -58,9 +68,13 @@ def build(config: Settings, extractor: str) -> dict[str, Any]:
         raise ValueError("There are no jobs to publish")
 
     enough_history = (totals["last_day"] - totals["first_day"]).days + 1 >= DAYS_FOR_COMPARISON
+    # Every job has exactly one direction, so directions add up to all jobs of the period.
+    last = sum(row["jobs_last"] for row in data["directions"])
+    previous = sum(row["jobs_previous"] for row in data["directions"])
     for row in [*data["directions"], *data["skills"]]:
-        comparable = enough_history and row["jobs_last"] + row["jobs_previous"] >= MIN_JOBS_FOR_CHANGE
-        row["change"] = round(row["share_last"] - row["share_previous"], 4) if comparable else None
+        row["change"], row["is_clear"] = None, False
+        if enough_history and last and previous and row["jobs_last"] + row["jobs_previous"] >= MIN_JOBS_FOR_CHANGE:
+            row["change"], row["is_clear"] = compare(row["jobs_last"], last, row["jobs_previous"], previous)
         for name in ("share_last", "share_previous", "jobs_last", "jobs_previous"):
             del row[name]
     data["salaries"].sort(key=lambda row: LEVELS.index(row["seniority"]))

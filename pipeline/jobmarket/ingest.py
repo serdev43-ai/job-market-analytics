@@ -70,7 +70,7 @@ def make_resource(name: str, get: api.GetJson, since: datetime, max_pages: int) 
     )
     def postings(
         # "desc" stops reading at the first page that the previous run has already seen.
-        published=dlt.sources.incremental("published_at", initial_value=since, row_order="desc"),  # noqa: B008
+        published=dlt.sources.incremental("published_at", initial_value=since, row_order="desc"),
     ) -> Iterator[Any]:
         yield dlt.mark.materialize_table_schema()
         for page in source.pages(get, max_pages):

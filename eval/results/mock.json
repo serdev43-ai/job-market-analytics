@@ -1,0 +1,42 @@
+{
+  "demo": {
+    "set": "demo",
+    "extractor": "mock:2",
+    "postings": 1282,
+    "failed": 0,
+    "accuracy": {
+      "direction": 100.0,
+      "seniority": 100.0,
+      "salary": 100.0,
+      "work_format": 100.0,
+      "english_level": 96.6
+    },
+    "skills_precision": 100.0,
+    "skills_recall": 99.6,
+    "tokens_per_posting": {
+      "input": 0,
+      "output": 0
+    },
+    "all_fields": 99.3
+  },
+  "tricky": {
+    "set": "tricky",
+    "extractor": "mock:2",
+    "postings": 24,
+    "failed": 0,
+    "accuracy": {
+      "direction": 91.7,
+      "seniority": 70.8,
+      "salary": 91.7,
+      "work_format": 66.7,
+      "english_level": 83.3
+    },
+    "skills_precision": 95.4,
+    "skills_recall": 93.9,
+    "tokens_per_posting": {
+      "input": 0,
+      "output": 0
+    },
+    "all_fields": 80.8
+  }
+}

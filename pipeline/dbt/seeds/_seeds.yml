@@ -1,7 +1,7 @@
 version: 2
 seeds:
   - name: exchange_rates
-    description: Rounded rates, good enough to compare levels. Not for accounting. Edit the file to update them.
+    description: Rounded rates of the European Central Bank for 23 December 2026 (UAH is approximate), good enough to compare levels. Not for accounting. Edit the file to update them.
     config:
       column_types: {currency: varchar(3), usd_rate: double precision}
     columns:

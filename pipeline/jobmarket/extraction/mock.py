@@ -5,16 +5,17 @@ from typing import Any
 
 from jobmarket.extraction.taxonomy import find_skills
 
-VERSION = "mock:1"
+VERSION = "mock:2"
 
 _DIRECTIONS = [
-    ("not_it", r"account manager|sales|recruit|nurse|pflege|driver|fahrer|civil|mechani|accountant|buchhalt|marketing|copywriter|attorney|verkäufer"),
+    # "Software Engineer, Marketing Technology" is still an engineer.
+    ("not_it", r"^(?!.*(?:software engineer|entwickler|developer)).*(?:account manager|sales|recruit|nurse|pflege|driver|fahrer|civil|mechani|accountant|buchhalt|marketing|copywriter|attorney|verkäufer)"),
     ("management", r"product manager|project manager|projektmanager|scrum master|engineering manager|delivery manager|product owner"),
     ("security", r"security|sicherheit|penetration|\bsoc\b"),
     ("qa", r"\bqa\b|test(er|ing|\b)|quality assurance|\bsdet\b"),
-    ("ai_ml", r"machine learning|\bml\b|\bai\b|\bki\b|\bllm|data scientist|computer vision"),
+    ("ai_ml", r"machine learning|\bml\b|\bai\b|\bki\b|\bllm|\bmlops\b|data scientist|computer vision"),
     ("data", r"\bdata\b|\bdaten|analytics|\bbi\b"),
-    ("devops", r"devops|\bsre\b|site reliability|platform|cloud|infrastructure|infrastruktur|kubernetes"),
+    ("devops", r"devops|devsecops|\bsre\b|site reliability|platform|cloud|infrastructure|infrastruktur|kubernetes"),
     ("mobile", r"mobile|android|\bios\b|flutter|react native"),
     ("fullstack", r"full[\s-]?stack"),
     ("frontend", r"front[\s-]?end|\breact\b|\bvue\b|angular|\bui\b"),
@@ -40,7 +41,8 @@ _ENGLISH = [
 ]  # fmt: skip
 
 _CURRENCY = {"$": "USD", "€": "EUR", "£": "GBP", "usd": "USD", "eur": "EUR", "gbp": "GBP", "pln": "PLN", "chf": "CHF"}
-_AMOUNT = r"(\d{1,3}(?:[.,'’ ]\d{3})+|\d+)\s?(k)?"
+# Cents are allowed and ignored: "$210,800.00".
+_AMOUNT = r"(\d{1,3}(?:[.,'’ ]\d{3})+|\d+)(?:[.,]\d{2}(?!\d))?\s?(k)?"
 _MARK = r"([$€£]|usd|eur|gbp|pln|chf)"
 _RANGE = re.compile(rf"{_MARK}?\s?{_AMOUNT}\s?{_MARK}?\s?(?:-|–|—|to|bis)\s?{_MARK}?\s?{_AMOUNT}\s?{_MARK}?", re.I)
 _PERIOD = [
@@ -61,10 +63,15 @@ def _salary(text: str) -> dict[str, Any]:
         if not mark:
             continue
         thousands = 1000 if high_k else 1
+        minimum = float(re.sub(r"\D", "", low)) * (1000 if low_k else thousands)
+        maximum = float(re.sub(r"\D", "", high)) * thousands
         period = _first(_PERIOD, text[match.end() : match.end() + 40])
+        # Without a period only a large amount is clearly a yearly one. A typo is not a salary either.
+        if not 0 < minimum <= maximum or (period is None and minimum < 15_000):
+            continue
         return {
-            "salary_min": float(re.sub(r"\D", "", low)) * (1000 if low_k else thousands),
-            "salary_max": float(re.sub(r"\D", "", high)) * thousands,
+            "salary_min": minimum,
+            "salary_max": maximum,
             "salary_currency": _CURRENCY[mark.lower()],
             "salary_period": period or "year",
         }

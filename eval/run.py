@@ -6,11 +6,10 @@ tricky the hand-written postings from eval/postings.py. They show how good the e
 
 import argparse
 import json
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-
-sys.path[:0] = [str(Path(__file__).parent), "/app"]
 
 from postings import POSTINGS
 
@@ -24,8 +23,6 @@ SALARY = ("salary_min", "salary_max", "salary_currency", "salary_period")
 
 
 def demo_set(folder: Path) -> list[tuple[str, dict]]:
-    import re
-
     expected = json.loads((folder / "expected.json").read_text())
     rows = {
         "jobicy": (api.jobicy_row, "id"),
@@ -111,7 +108,9 @@ def main() -> int:
     for line in ("all_fields", "skills_precision", "skills_recall"):
         print(f"{line:<18}" + "".join(f"{result[line]:>9}%" for result in results.values()))
     for name, result in results.items():
-        print(f"{name}: {result['postings']} postings, {result['failed']} failed, tokens {result['tokens_per_posting']}")
+        print(
+            f"{name}: {result['postings']} postings, {result['failed']} failed, tokens {result['tokens_per_posting']}"
+        )
 
     if options.save:
         options.save.parent.mkdir(exist_ok=True)

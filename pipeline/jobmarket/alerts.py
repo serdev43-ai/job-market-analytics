@@ -12,7 +12,9 @@ def reason(message: str) -> str:
     """The useful part of an error. dbt hides it behind the command and the path to the log."""
     message = re.sub(r"\x1b\[[\d;]*m", "", message)
     failed = re.findall(r"^\s*\[?(?:ERROR|FAIL)[^:\n]*:? in (.+?)(?: \(.*\))?$", message, re.MULTILINE)
-    failed = failed or re.findall(r"^\s*(?:Failure|Runtime Error|Database Error) in (.+?)(?: \(.*\))?$", message, re.MULTILINE)
+    failed = failed or re.findall(
+        r"^\s*(?:Failure|Runtime Error|Database Error) in (.+?)(?: \(.*\))?$", message, re.MULTILINE
+    )
     return f"dbt: {', '.join(dict.fromkeys(failed))}" if failed else message.strip()
 
 

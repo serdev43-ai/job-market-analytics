@@ -26,7 +26,21 @@ SKILLS: dict[str, tuple[str, ...]] = {
 }  # fmt: skip
 
 # Ordinary words in other cases: "go", "excel at", "rest of the team", "spring 2026".
-CASE_SENSITIVE = {"Go", "R", "Swift", "Rust", "Spring", "Excel", "REST", "Spark", "Helm", "Looker", "RAG", "Flask", "Git"}
+CASE_SENSITIVE = {
+    "Go",
+    "R",
+    "Swift",
+    "Rust",
+    "Spring",
+    "Excel",
+    "REST",
+    "Spark",
+    "Helm",
+    "Looker",
+    "RAG",
+    "Flask",
+    "Git",
+}
 # One or two letters prove nothing on their own: "Go to market", "R&D". They count only inside a list of skills.
 IN_LISTS = {"Go", "R"}
 
@@ -63,6 +77,4 @@ def is_mentioned(skill: str, text: str) -> bool:
     """Whether the text names the skill in any known spelling."""
     name = canonical(skill)
     spellings = (name, skill, *SKILLS.get(name, ()))
-    return any(
-        re.search(rf"(?<![\w+#]){re.escape(spelling)}(?![\w+#])", text, re.IGNORECASE) for spelling in spellings
-    )
+    return any(re.search(rf"(?<![\w+#]){re.escape(spelling)}(?![\w+#])", text, re.IGNORECASE) for spelling in spellings)
