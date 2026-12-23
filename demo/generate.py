@@ -44,6 +44,8 @@ DIRECTIONS = {
 }  # fmt: skip
 
 CANONICAL = {"REST APIs": "REST", "Golang": "Go", "Spring Boot": "Spring", "Vue.js": "Vue", "LLMs": "LLM"}
+# A technology in the title is a required skill too.
+IN_TITLE = {"Python": "Python", "Java": "Java", "PHP": "PHP", "Go": "Go", "React": "React", "Vue.js": "Vue", "Android": "Android", "iOS": "iOS", "Machine Learning": "Machine Learning", "LLM": "LLM"}
 LEVELS = {"intern": 3, "junior": 11, "middle": 34, "senior": 40, "lead": 12}
 TITLE_LEVEL = {"intern": ["{} Intern"], "junior": ["Junior {}"], "middle": ["{}", "{}", "Mid-level {}"], "senior": ["Senior {}", "Sr. {}"], "lead": ["Lead {}", "Staff {}", "Principal {}"]}  # fmt: skip
 YEARS = {"junior": "1+ years", "middle": "3+ years", "senior": "5+ years", "lead": "8+ years"}
@@ -106,7 +108,7 @@ def english_phrase(language, required):
 
 
 def describe(language, name, direction, level, skills, work_format, english, pay_text, title):
-    must, nice = skills[:-2] or skills, skills[-2:] if len(skills) > 3 else []
+    must, nice = (skills[:-2], skills[-2:]) if len(skills) > 3 else (skills, [])
     if language == "de":
         about = rng.choice([
             f"{name} entwickelt digitale Produkte, die täglich von tausenden Menschen genutzt werden.",
@@ -178,7 +180,7 @@ def posting(source, day, week):
     facts = {
         "direction": direction,
         "seniority": level,
-        "skills": sorted(CANONICAL.get(skill, skill) for skill in skills),
+        "skills": sorted({CANONICAL.get(skill, skill) for skill in skills} | {name for word, name in IN_TITLE.items() if f" {word} " in f" {title} "}),
         "salary_min": low if where == "text" else None,
         "salary_max": high if where == "text" else None,
         "salary_currency": currency if where == "text" else None,
