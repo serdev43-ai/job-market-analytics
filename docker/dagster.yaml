@@ -11,3 +11,7 @@ run_monitoring:
 retention:
   sensor:
     purge_after_days: 7
+
+# No sign-up window on the first visit.
+nux:
+  enabled: false

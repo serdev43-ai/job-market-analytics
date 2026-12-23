@@ -213,8 +213,8 @@ onMounted(async () => {
         <h2 id="sources">{{ t('sources') }}</h2>
         <p>
           <template v-for="(item, index) in data.sources" :key="item.source">
-            <template v-if="index">, </template>
-            <a :href="SITES[item.source]?.[1]">{{ SITES[item.source]?.[0] ?? item.source }}</a> ({{ item.jobs }})
+            <a :href="SITES[item.source]?.[1]">{{ SITES[item.source]?.[0] ?? item.source }}</a>
+            {{ `(${item.jobs})${index < data.sources.length - 1 ? ', ' : ''}` }}
           </template>
         </p>
         <p class="soft">{{ t('sourcesText') }}</p>
