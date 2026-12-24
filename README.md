@@ -4,6 +4,8 @@
 
 Every morning this pipeline collects IT job postings from public APIs, lets an LLM read them, and turns free text into numbers: which skills are in demand, which directions grow, what each level pays, and how many jobs ask for English.
 
+**[Live demo](https://serdev43-ai.github.io/job-market-analytics/)**: the dashboard after one real run of the pipeline on invented postings.
+
 ![Dashboard](docs/screenshots/dashboard.jpg)
 
 ## The problem

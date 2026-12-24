@@ -45,7 +45,7 @@ const formats = computed(() => {
 
 onMounted(async () => {
   try {
-    const response = await fetch('/data/dashboard.json')
+    const response = await fetch(`${import.meta.env.BASE_URL}data/dashboard.json`)
     if (!response.ok) throw new Error(String(response.status))
     data.value = await response.json()
   } catch {
