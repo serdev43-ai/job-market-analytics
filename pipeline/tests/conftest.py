@@ -9,7 +9,7 @@ import pytest
 
 from jobmarket.config import PROJECT, Settings, dbt_environment
 
-DEMO = Path(os.environ.get("DEMO_DIR", "/demo"))
+DEMO = Path(os.environ.get("DEMO_DIR") or ("/demo" if Path("/demo").exists() else Path(__file__).resolve().parents[2] / "demo"))
 # dbt parses the project once per database and not once per test.
 DBT_OUTPUT: dict[str, Path] = {}
 
