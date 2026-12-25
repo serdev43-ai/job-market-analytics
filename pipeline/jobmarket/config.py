@@ -25,7 +25,7 @@ class Settings(BaseSettings):
 
     llm_driver: Literal["mock", "claude"] = "mock"
     anthropic_api_key: str = ""
-    anthropic_model: str = "claude-opus-5-6"
+    anthropic_model: str = "claude-haiku-5-5"
     # The most new postings one run may send to the model. The rest waits for the next run.
     ai_max_postings: int = 200
 
