@@ -30,3 +30,6 @@ models:
 seeds:
   job_market:
     +schema: clean
+
+flags:
+  send_anonymous_usage_stats: false
