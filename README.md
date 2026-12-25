@@ -1,5 +1,7 @@
 # Job Market Analytics
 
+[![CI](https://github.com/serdev43-ai/job-market-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/serdev43-ai/job-market-analytics/actions/workflows/ci.yml)
+
 [Українською](README.uk.md)
 
 Every morning this pipeline collects IT job postings from public APIs, lets an LLM read them, and turns free text into numbers: which skills are in demand, which directions grow, what each level pays, and how many jobs ask for English.
@@ -132,7 +134,7 @@ It also prints the tokens per posting. Multiply them by the price of the model b
 Copy `.env.example` to `.env`, change what you need and run `docker compose up -d` again.
 
 - **Real postings:** `DATA_MODE=live`. They go to a separate database and never mix with the demo.
-- **Claude:** `LLM_DRIVER=claude` and `ANTHROPIC_API_KEY`. The default model is `claude-opus-5-6`. It requires 30-day data retention on the Anthropic side, so set another model in `ANTHROPIC_MODEL` if that does not suit you.
+- **Claude:** `LLM_DRIVER=claude` and `ANTHROPIC_API_KEY`. The default model is `claude-haiku-5-5`, a cheap and fast model made for classification and extraction. Set another model in `ANTHROPIC_MODEL` if you need one.
 - **Alerts:** create a bot with @BotFather, set `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID`.
 - **PostgreSQL:** `WAREHOUSE=postgres` and `COMPOSE_PROFILES=postgres`.
 
@@ -158,6 +160,12 @@ cd dashboard && npm ci && npm test
 
 ```bash
 python3 scripts/smoke_test.py
+```
+
+Without docker, the unit tests run on DuckDB after dbt has parsed the project:
+
+```bash
+cd pipeline && uv sync && uv run dbt parse --project-dir dbt --profiles-dir dbt && uv run pytest
 ```
 
 The first command runs the linter and the tests on both databases. The second needs Node 24 or newer. The third needs a running demo and starts a second run through Dagster. GitHub Actions does all of this on every push, and starts the project from zero on both databases.

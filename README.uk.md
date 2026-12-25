@@ -1,5 +1,7 @@
 # Job Market Analytics
 
+[![CI](https://github.com/serdev43-ai/job-market-analytics/actions/workflows/ci.yml/badge.svg)](https://github.com/serdev43-ai/job-market-analytics/actions/workflows/ci.yml)
+
 [In English](README.md)
 
 Щоранку цей пайплайн збирає IT-вакансії з публічних API, дає їх прочитати LLM і перетворює вільний текст на числа: які навички потрібні, які напрями ростуть, скільки платять на кожному рівні та скільки вакансій вимагають англійську.
@@ -132,7 +134,7 @@ LLM_DRIVER=claude ANTHROPIC_API_KEY=... docker compose run --rm --no-deps tests 
 Скопіюйте `.env.example` у `.env`, змініть потрібне й знову запустіть `docker compose up -d`.
 
 - **Справжні вакансії:** `DATA_MODE=live`. Вони потрапляють в окрему базу й ніколи не змішуються з демо.
-- **Claude:** `LLM_DRIVER=claude` і `ANTHROPIC_API_KEY`. Модель за замовчуванням — `claude-opus-5-6`. Вона потребує 30-денного зберігання даних на боці Anthropic, тож якщо це не підходить, вкажіть іншу модель в `ANTHROPIC_MODEL`.
+- **Claude:** `LLM_DRIVER=claude` і `ANTHROPIC_API_KEY`. Модель за замовчуванням — `claude-haiku-5-5`: дешева й швидка, створена для класифікації та витягування даних. Іншу модель можна вказати в `ANTHROPIC_MODEL`.
 - **Сповіщення:** створіть бота через @BotFather, задайте `TELEGRAM_BOT_TOKEN` і `TELEGRAM_CHAT_ID`.
 - **PostgreSQL:** `WAREHOUSE=postgres` і `COMPOSE_PROFILES=postgres`.
 

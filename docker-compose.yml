@@ -13,7 +13,7 @@ x-pipeline: &pipeline
     POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-jobs}
     LLM_DRIVER: ${LLM_DRIVER:-mock}
     ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+    ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
     AI_MAX_POSTINGS: ${AI_MAX_POSTINGS:-200}
     FIRST_LOAD_DAYS: ${FIRST_LOAD_DAYS:-7}
     MAX_PAGES: ${MAX_PAGES:-25}
@@ -116,7 +116,7 @@ services:
       TEST_POSTGRES_HOST: test-db
       LLM_DRIVER: ${LLM_DRIVER:-mock}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
-      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-opus-5-6}
+      ANTHROPIC_MODEL: ${ANTHROPIC_MODEL:-claude-haiku-5-5}
     volumes:
       - ./eval:/eval
     depends_on:
